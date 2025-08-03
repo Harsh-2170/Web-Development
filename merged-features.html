@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Plan Upgrade + Video Player</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f4f4;
+      padding: 20px;
+      margin: 0;
+    }
+
+    /* ==== PLAN STYLES ==== */
+    .plans {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-bottom: 40px;
+    }
+    .plan {
+      background: white;
+      border-radius: 12px;
+      padding: 20px;
+      width: 250px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+      text-align: center;
+      transition: transform 0.2s ease;
+    }
+    .plan:hover {
+      transform: translateY(-5px);
+    }
+    .plan h3 {
+      margin-top: 0;
+      font-size: 24px;
+    }
+    .price {
+      font-size: 20px;
+      margin: 10px 0;
+      color: #555;
+    }
+    .limit {
+      font-size: 16px;
+      margin-bottom: 20px;
+      color: #777;
+    }
+    .upgrade-btn {
+      background-color: #007bff;
+      color: white;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .upgrade-btn:hover {
+      background-color: #0056b3;
+    }
+    .free { background-color: #e2e3e5; }
+    .bronze { background-color: #cd7f32; color: white; }
+    .silver { background-color: #c0c0c0; }
+    .gold { background-color: #ffd700; }
+
+    /* ==== VIDEO PLAYER STYLES ==== */
+    #player-container {
+      position: relative;
+      width: 100%;
+      max-width: 800px;
+      margin: auto;
+      background: black;
+    }
+    video {
+      width: 100%;
+      height: auto;
+    }
+    #gesture-overlay {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      justify-content: space-between;
+      z-index: 10;
+    }
+    .tap-area {
+      width: 33.33%;
+      height: 100%;
+    }
+    #comments {
+      display: none;
+      padding: 20px;
+      background: #222;
+      color: white;
+      max-width: 800px;
+      margin: 20px auto;
+    }
+    #comments h3 {
+      margin-top: 0;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==== PLAN SECTION ==== -->
+  <section class="plans">
+    <div class="plan free">
+      <h3>Free</h3>
+      <div class="price">₹0</div>
+      <div class="limit">Watch time: 5 mins/day</div>
+      <button class="upgrade-btn" disabled>Current Plan</button>
+    </div>
+
+    <div class="plan bronze">
+      <h3>Bronze</h3>
+      <div class="price">₹10</div>
+      <div class="limit">Watch time: 7 mins/day</div>
+      <button class="upgrade-btn">Upgrade</button>
+    </div>
+
+    <div class="plan silver">
+      <h3>Silver</h3>
+      <div class="price">₹50</div>
+      <div class="limit">Watch time: 10 mins/day</div>
+      <button class="upgrade-btn">Upgrade</button>
+    </div>
+
+    <div class="plan gold">
+      <h3>Gold</h3>
+      <div class="price">₹100</div>
+      <div class="limit">Unlimited watch time</div>
+      <button class="upgrade-btn">Upgrade</button>
+    </div>
+  </section>
+
+  <!-- ==== VIDEO PLAYER SECTION ==== -->
+  <section id="video-player-section">
+    <div id="player-container">
+      <video id="video" src="https://www.w3schools.com/html/mov_bbb.mp4" controls></video>
+      <div id="gesture-overlay">
+        <div class="tap-area" id="left-area"></div>
+        <div class="tap-area" id="center-area"></div>
+        <div class="tap-area" id="right-area"></div>
+      </div>
+    </div>
+
+    <div id="comments">
+      <h3>Comments</h3>
+      <p>This is the comment section.</p>
+    </div>
+  </section>
+
+  <!-- ==== SCRIPT FOR GESTURES ==== -->
+  <script>
+    const video = document.getElementById('video');
+    const leftArea = document.getElementById('left-area');
+    const rightArea = document.getElementById('right-area');
+    const centerArea = document.getElementById('center-area');
+    const comments = document.getElementById('comments');
+
+    function handleTaps(area, actionMap) {
+      let tapCount = 0;
+      let timer;
+
+      area.addEventListener('click', () => {
+        tapCount++;
+        clearTimeout(timer);
+        timer = setTimeout(() => {
+          if (tapCount === 1 && actionMap['1']) actionMap['1']();
+          if (tapCount === 2 && actionMap['2']) actionMap['2']();
+          if (tapCount === 3 && actionMap['3']) actionMap['3']();
+          tapCount = 0;
+        }, 300);
+      });
+    }
+
+    handleTaps(leftArea, {
+      '2': () => video.currentTime -= 10,
+      '3': () => comments.style.display = (comments.style.display === 'block' ? 'none' : 'block')
+    });
+
+    handleTaps(centerArea, {
+      '1': () => video.paused ? video.play() : video.pause(),
+      '3': () => alert('Next video logic triggered!')
+    });
+
+    handleTaps(rightArea, {
+      '2': () => video.currentTime += 10,
+      '3': () => window.location.href = 'about:blank'
+    });
+  </script>
+
+</body>
+</html>
